@@ -423,33 +423,56 @@ const [activeBaseCodes, setActiveBaseCodes] = React.useState<BaseFilterCode[]>((
           </section>
         </div>
       </div>
-
+	  
       <div className="app-container week-body">
         {mode === "classic" ? (
           <div className="week-classicGrid">
             {days.map((item) => (
               <div key={item.key} className="week-classicCard">
-                <div className="week-calendarWrap">
-                  <img src={calendarSnippetSrc as any} alt="" className="week-calendarImage" />
-                  <div className="week-calendarTextOverlay">
-                    <div className="week-calDow">{item.date.toLocaleDateString("en-GB", { weekday: "long" })}</div>
-                    <div className="week-calMonth">{item.date.toLocaleDateString("en-GB", { month: "long" })}</div>
+                {/* Preserve the existing card's intrinsic height. */}
+                <div className="week-calendarWrap" aria-hidden="true" />
+
+                <div className="week-classicFace">
+                  <div className="week-calDow">
+                    {item.date.toLocaleDateString("en-GB", { weekday: "long" })}
+                  </div>
+
+                  <div className="week-classicDate">
+                    <div className="week-calMonth">
+                      {item.date.toLocaleDateString("en-GB", { month: "long" })}
+                    </div>
                     <div className="week-calDayNum">{String(item.day)}</div>
                   </div>
-                </div>
 
-                <div className="week-cornerSlot week-cornerSlotLeft">
-                  <button type="button" className="week-iconTap" onClick={() => openDepartures(item)} aria-label="Departures">
-                    {departuresSrc ? <img src={departuresSrc} alt="" className="week-planeIcon" /> : <span className="week-fallbackArrow">?</span>}
-                  </button>
-                  <div className="week-floatCount week-floatCountNW">{item.departures}</div>
-                </div>
+                  <div className="week-flightBand">
+                    <button
+                      type="button"
+                      className="week-flightTap"
+                      onClick={() => openDepartures(item)}
+                      aria-label="Departures"
+                    >
+                      {departuresSrc ? (
+                        <img src={departuresSrc} alt="" className="week-planeIcon" />
+                      ) : (
+                        <span className="week-fallbackArrow" aria-hidden="true">?</span>
+                      )}
+                      <span className="week-flightCount">{item.departures}</span>
+                    </button>
 
-                <div className="week-cornerSlot week-cornerSlotRight">
-                  <button type="button" className="week-iconTap" onClick={() => openArrivals(item)} aria-label="Arrivals">
-                    {arrivalsSrc ? <img src={arrivalsSrc} alt="" className="week-planeIcon" /> : <span className="week-fallbackArrow">?</span>}
-                  </button>
-                  <div className="week-floatCount week-floatCountNE">{item.arrivals}</div>
+                    <button
+                      type="button"
+                      className="week-flightTap"
+                      onClick={() => openArrivals(item)}
+                      aria-label="Arrivals"
+                    >
+                      {arrivalsSrc ? (
+                        <img src={arrivalsSrc} alt="" className="week-planeIcon" />
+                      ) : (
+                        <span className="week-fallbackArrow" aria-hidden="true">?</span>
+                      )}
+                      <span className="week-flightCount">{item.arrivals}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -471,30 +494,33 @@ const [activeBaseCodes, setActiveBaseCodes] = React.useState<BaseFilterCode[]>((
                     <div className="week-compactTotalPill">Total {total}</div>
                   </div>
 
-                  <div className="week-compactDayBody">
+                  <div className="week-flightBand">
                     <button
                       type="button"
-                      className={`week-compactMiniCard week-compactMiniCardLeft`}
+                      className="week-flightTap"
+                      onClick={() => openDepartures(item)}
+                      aria-label="Departures"
+                    >
+                      {departuresSrc ? (
+                        <img src={departuresSrc} alt="" className="week-planeIcon" />
+                      ) : (
+                        <span className="week-fallbackArrow" aria-hidden="true">?</span>
+                      )}
+                      <span className="week-flightCount">{item.departures}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="week-flightTap"
                       onClick={() => openArrivals(item)}
                       aria-label="Arrivals"
                     >
-                      <div className="week-compactMiniIconWrap">
-                        {arrivalsSrc ? <img src={arrivalsSrc} alt="" className="week-planeIcon" /> : <span className="week-fallbackArrow">?</span>}
-                      </div>
-                      <div className="week-compactMiniText">
-                        <div className="week-compactMiniCount">{item.arrivals}</div>
-                        <div className="week-compactMiniLabel">Arrivals</div>
-                      </div>
-                    </button>
-
-                    <button type="button" className="week-compactMiniCard" onClick={() => openDepartures(item)} aria-label="Departures">
-                      <div className="week-compactMiniIconWrap">
-                        {departuresSrc ? <img src={departuresSrc} alt="" className="week-planeIcon" /> : <span className="week-fallbackArrow">?</span>}
-                      </div>
-                      <div className="week-compactMiniText">
-                        <div className="week-compactMiniCount">{item.departures}</div>
-                        <div className="week-compactMiniLabel">Departures</div>
-                      </div>
+                      {arrivalsSrc ? (
+                        <img src={arrivalsSrc} alt="" className="week-planeIcon" />
+                      ) : (
+                        <span className="week-fallbackArrow" aria-hidden="true">?</span>
+                      )}
+                      <span className="week-flightCount">{item.arrivals}</span>
                     </button>
                   </div>
                 </div>

@@ -572,7 +572,7 @@ export default function Faq() {
         a: (
           <FaqAnswer>
 		  
-            <p>KLM flights listing applies a priority order as specified in union agreements:</p>
+            <p>KLM flights listing applies a priority order as specified below:</p>
             <ul style={{ margin: "0 0 0 18px" }}>
 				<li>1. KLM / KLC XCM</li>
 				<li>2. KLM /KLC  XFA</li>
@@ -580,9 +580,11 @@ export default function Faq() {
 				<li>4. HV XFA</li>								
             </ul>
 			
-			<p>Currently there is no specific notified priority ordering on Transavia flights</p>
+			<p>On HV flights, Transavia staff have priority over KLM staff, and within both groups, XCM's and XFA's have equal priority.</p>
             <ul style={{ margin: "0 0 0 18px" }}>
-				<li>HV flights: first come, first served only based on time of request</li>				
+				<li>HV flights: the app listing order is based on time of request only. Priority and acceptance for the flight itself is at HV discretion</li>
+				<li>1. HV Staff</li>
+				<li>2. KLM Staff</li>				
             </ul>
 			
           </FaqAnswer>

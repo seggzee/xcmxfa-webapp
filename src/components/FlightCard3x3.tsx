@@ -226,17 +226,27 @@ const isCancelled = useAirportStatusOverride
   ? displayStatusLower === "cancelled" || displayStatusLower === "canceled"
   : opStatusKey === "CANCELLED";
 
-const statusBorderColor = useAirportStatusOverride
-  ? airportOverrideStatusColor
-  : isReportToken(opColour)
-    ? "rgba(220,38,38,0.6)"
-    : (opColour as string);
+// Cancelled must always use the app-level cancelled treatment,
+// regardless of whether the status came from KLM API, Schiphol, AENA, RTM/EIN,
+// or any other airport-controlled override.
+const cancelledBorderColor = "rgba(220,38,38,0.6)";
+const cancelledTextColor = "rgba(220,38,38,0.85)";
 
-const statusTextColor = useAirportStatusOverride
-  ? airportOverrideStatusColor
-  : isReportToken(opColour)
-    ? "rgba(220,38,38,0.85)"
-    : (opColour as string);
+const statusBorderColor = isCancelled
+  ? cancelledBorderColor
+  : useAirportStatusOverride
+    ? airportOverrideStatusColor
+    : isReportToken(opColour)
+      ? cancelledBorderColor
+      : (opColour as string);
+
+const statusTextColor = isCancelled
+  ? cancelledTextColor
+  : useAirportStatusOverride
+    ? airportOverrideStatusColor
+    : isReportToken(opColour)
+      ? cancelledTextColor
+      : (opColour as string);
 
   const displayFlightNo = (() => {
     const a = toNonEmptyString(f.airline_iata);

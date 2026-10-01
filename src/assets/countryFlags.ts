@@ -3,6 +3,7 @@
 import AUSTRIA from "../../assets/flags/austria_flag.png";
 import BELGIUM from "../../assets/flags/belgium_flag.png";
 import CROATIA from "../../assets/flags/croatia_flag.png";
+import CZECH from "../../assets/flags/czech_flag.png";
 import DENMARK from "../../assets/flags/denmark_flag.png";
 import FINLAND from "../../assets/flags/finland_flag.png";
 import FRANCE from "../../assets/flags/france_flag.png";
@@ -11,10 +12,12 @@ import GREECE from "../../assets/flags/greece_flag.png";
 import HUNGARY from "../../assets/flags/hungary_flag.png";
 import ITALY from "../../assets/flags/italy_flag.png";
 import LUXEMBOURG from "../../assets/flags/luxmbrg_flag.png";
-import NORWAY from "../../assets/flags/norway_flag.png";
+import NETHERLANDS from "../../assets/flags/netherlands_flag.png";
+import NORWAY from "../../assets/flags/norway_flag.png"; 
 import POLAND from "../../assets/flags/poland_flag.png";
 import PORTUGAL from "../../assets/flags/portugal_flag.png";
 import ROI from "../../assets/flags/roi_flag.png";
+import SERBIA from "../../assets/flags/serbia_flag.png";
 import SLOVENIA from "../../assets/flags/slovenia_flag.png";
 import SPAIN from "../../assets/flags/spain_flag.png";
 import SWEDEN from "../../assets/flags/sweden_flag.png";
@@ -28,6 +31,9 @@ import ARUBA from "../../assets/flags/aruba_flag.png";
 import BONAIRE from "../../assets/flags/bonaire_flag.png";
 import BRAZIL from "../../assets/flags/brazil_flag.png";
 import CANADA from "../../assets/flags/canada_flag.png";
+
+import CHILE from "../../assets/flags/chile_flag.png";
+
 import COLOMBIA from "../../assets/flags/colombia_flag.png";
 import COSTA_RICA from "../../assets/flags/costa_rica_flag.png";
 import CURACAO from "../../assets/flags/curacao_flag.png";
@@ -48,6 +54,7 @@ export const COUNTRY_FLAGS: Record<string, string> = {
   Austria: AUSTRIA,
   Belgium: BELGIUM,
   Croatia: CROATIA,
+  Czech: CZECH,
   Denmark: DENMARK,
   Finland: FINLAND,
   France: FRANCE,
@@ -56,10 +63,12 @@ export const COUNTRY_FLAGS: Record<string, string> = {
   Hungary: HUNGARY,
   Italy: ITALY,
   Luxembourg: LUXEMBOURG,
+  Netherlands: NETHERLANDS,
   Norway: NORWAY,
   Poland: POLAND,
   Portugal: PORTUGAL,
   ROI: ROI,
+  Serbia: SERBIA,  
   Slovenia: SLOVENIA,
   Spain: SPAIN,
   Sweden: SWEDEN,
@@ -73,6 +82,9 @@ export const COUNTRY_FLAGS: Record<string, string> = {
   Bonaire: BONAIRE,
   Brazil: BRAZIL,
   Canada: CANADA,
+  
+  Chile: CHILE,
+  
   Colombia: COLOMBIA,
   "Costa Rica": COSTA_RICA,
   Curacao: CURACAO,

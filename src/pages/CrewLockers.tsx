@@ -422,20 +422,23 @@ export default function CrewLockers() {
             className="crewLockers-confirmModal"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div className="crewLockers-confirmTitle">Remove locker?</div>
+            <div className="crewLockers-confirmTitle">Remove locker from XCMXFA app?</div>
 
             <div className="crewLockers-confirmBody">
               {confirmLocker.locker_number ? (
                 <>
-                  This will permanently remove locker{" "}
-                  <b>{String(confirmLocker.locker_number)}</b> from your app.
+                  This will remove locker{" "}
+                  <b>{String(confirmLocker.locker_number)}</b> from your XCMXFA app
+                  locker list.
                 </>
               ) : (
-                <>This will permanently remove this locker from your app.</>
+                <>This will remove this locker from your XCMXFA app locker list.</>
               )}
             </div>
 
-            <div className="crewLockers-confirmHint">This action cannot be undone.</div>
+            <div className="crewLockers-confirmHint">
+              This does not cancel, release, or change the locker contract with Keynius.
+            </div>
 
             <div className="crewLockers-confirmActions">
               <button

@@ -322,6 +322,35 @@
   margin-bottom: 12px;
 }
 
+/* ==========================================
+   Cancelled flight card
+   ========================================== */
+
+.day-flightCard--cancelled {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(220, 38, 38, 0.75) !important;
+}
+
+.day-flightCard--cancelled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      rgba(220, 38, 38, 0.75) calc(50% - 1px),
+      rgba(220, 38, 38, 0.75) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+
+  pointer-events: none;
+  z-index: 20;
+}
+
 /*
    Route accent rule:
    - The whole card background is always standard white.

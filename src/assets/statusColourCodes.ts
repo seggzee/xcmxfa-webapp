@@ -1,13 +1,16 @@
 // ================== START statusColourCodes.js ==================
 // Display-only status colour code translations
-// Location: src/assets/statusColourCodes.js
+// Location: src/assets/statusColourCodes.ts
 // Rules:
 // - Static map only
 // - No logic, no fallbacks here
 
 const STATUS_COLOUR_CODES = {
-  SCHEDULED: "#b2b2b2", // grey
-  Scheduled: "#b2b2b2", // grey
+	
+  SCHEDULED: "#C3B1E1", // pastel purple
+  Scheduled: "#C3B1E1", // pastel purple
+  scheduled: "#C3B1E1", // pastel purple
+  
 
   DELAYED: "#ff8503", // amber
 

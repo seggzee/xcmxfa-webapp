@@ -1003,6 +1003,8 @@ const firstFlightRows = Array.isArray(rows)
           ) : null}
         </section>
 
+		
+		
         {/* ===== Weather card (ADD-ONLY) ===== */}
         {isOnline && weatherCardData ? (
           <section
@@ -1066,6 +1068,60 @@ const firstFlightRows = Array.isArray(rows)
           </section>
         ) : null}
 
+
+		
+        {/* ===== Messages banner (member-only) ===== */}
+        {isOnline && isMember && unreadMsgCount > 0 ? (
+          <section
+            className="card"
+            role="button"
+            tabIndex={0}
+            onClick={() => nav("/messages")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") nav("/messages");
+            }}
+            style={{
+              cursor: "pointer",
+              borderColor: "rgba(185,28,28,0.18)",
+              background: "rgba(185,28,28,0.04)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 900, color: "#132333" }}>
+                  You have {unreadMsgCount} unread message{unreadMsgCount === 1 ? "" : "s"}
+                </div>
+                <div style={{ marginTop: 4, fontWeight: 800, fontSize: 12, color: "rgba(19,35,51,0.55)" }}>
+                  Tap to open Messages
+                </div>
+              </div>
+
+              <div
+                style={{
+                  minWidth: 34,
+                  height: 34,
+                  borderRadius: 999,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontWeight: 900,
+                  border: "2px solid rgba(185,28,28,0.20)",
+                  color: "#b91c1c",
+                  background: "#ffffff",
+                }}
+                aria-label="Unread messages count"
+                title="Unread messages"
+              >
+                {unreadMsgCount}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+	
+
+		
+		
         {/* ===== Airports (RN) ===== */}
         <section className="card">
           <div className="sectionTitleRow">
@@ -1212,6 +1268,8 @@ const firstFlightRows = Array.isArray(rows)
             )}
           </div>
 
+		  
+		  
           {/* ===== Debug ===== ======================
           <div className="metaLine">
             {isMember ? (
@@ -1226,61 +1284,18 @@ const firstFlightRows = Array.isArray(rows)
           ===== =============================== ===== */}
         </section>
 
-        {/* ===== Messages banner (member-only) ===== */}
-        {isOnline && isMember && unreadMsgCount > 0 ? (
-          <section
-            className="card"
-            role="button"
-            tabIndex={0}
-            onClick={() => nav("/messages")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") nav("/messages");
-            }}
-            style={{
-              cursor: "pointer",
-              borderColor: "rgba(185,28,28,0.18)",
-              background: "rgba(185,28,28,0.04)",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 900, color: "#132333" }}>
-                  You have {unreadMsgCount} unread message{unreadMsgCount === 1 ? "" : "s"}
-                </div>
-                <div style={{ marginTop: 4, fontWeight: 800, fontSize: 12, color: "rgba(19,35,51,0.55)" }}>
-                  Tap to open Messages
-                </div>
-              </div>
-
-              <div
-                style={{
-                  minWidth: 34,
-                  height: 34,
-                  borderRadius: 999,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontWeight: 900,
-                  border: "2px solid rgba(185,28,28,0.20)",
-                  color: "#b91c1c",
-                  background: "#ffffff",
-                }}
-                aria-label="Unread messages count"
-                title="Unread messages"
-              >
-                {unreadMsgCount}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
+		
+	
+		
         {/* ===== Quick actions (RN) ===== */}
         <section className="quickWrap">
           {/*   <div className="quickTitle">Quick actions</div>   */}
 
           {!isMember ? (
             <>
-			
+
+
+			  {/* ===========TEMPORARILY SUSPENDED==================================			
               <div className="quickGridRow">
                 <button type="button" className="quickTile" onClick={() => nav("/hotels")}>
                   <div className="quickTileTitle">Hotels</div>
@@ -1291,7 +1306,9 @@ const firstFlightRows = Array.isArray(rows)
                   <div className="quickTileTitle">Rooms</div>
                   <div className="quickTileSub">Short stay rooms</div>
                 </button>
-              </div>			
+              </div>
+
+			  =============================================================================*/}			  
 			
               <div className="quickGridRow">
                 <button type="button" className="quickTile" onClick={() => nav("/legal")}>
@@ -1334,6 +1351,8 @@ const firstFlightRows = Array.isArray(rows)
                   <div className="quickTileSub">Open & manage</div>
                 </button>
               </div>
+			  
+			  {/* ===========TEMPORARILY SUSPENDED==================================
 
               <div className="quickGridRow">
                 <button type="button" className="quickTile" onClick={() => nav("/hotels")}>
@@ -1346,6 +1365,8 @@ const firstFlightRows = Array.isArray(rows)
                   <div className="quickTileSub">Short stay rooms</div>
                 </button>
               </div>
+			  
+			  =============================================================================*/}
 			  
               <div className="quickGridRow">
                 <button type="button" className="quickTile" onClick={() => nav("/profile")}>
@@ -1374,6 +1395,8 @@ const firstFlightRows = Array.isArray(rows)
           )}
         </section>
 
+		
+		
         {/* ===== Dev tools (keep) =====
         <div className="devWrap">
           <div className="devTitle">Dev tools</div>
@@ -1396,6 +1419,8 @@ const firstFlightRows = Array.isArray(rows)
           </div>
         </div>
         ==================================*/}
+		
+		
       </div>
 	  
 	  

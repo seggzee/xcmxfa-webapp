@@ -241,6 +241,7 @@
    Classic grid cards
    =============================== */
 
+/* Existing outer geometry: unchanged. */
 .week-classicGrid {
   display: flex;
   flex-wrap: wrap;
@@ -261,7 +262,10 @@
   box-sizing: border-box;
 }
 
-/* Calendar snippet + overlay */
+/*
+ * Retain the original in-flow sizing element, including padding.
+ * This preserves its height under the app's existing box-sizing rules.
+ */
 .week-calendarWrap {
   width: 100%;
   height: 118px;
@@ -273,112 +277,214 @@
   position: relative;
 }
 
-.week-calendarImage {
-  width: 100%;
-  height: 118px;
-  object-fit: contain;
-}
-
-.week-calendarTextOverlay {
+/* New artwork fills the existing footprint without resizing it. */
+.week-classicFace {
   position: absolute;
   inset: 0;
-  bottom: 24px;
+  display: grid;
+  grid-template-rows: 30px minmax(0, 1fr) 44px;
+  text-align: center;
+}
+
+.week-calDow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 2px;
+  background: #d96a79;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.week-classicDate {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  pointer-events: none;
-}
-
-/* Tweaked to better align on web with the snippet scaling */
-.week-calDow {
-  position: absolute;
-  top: 6px;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 900;
-  width: 100%;
-  text-align: center;
+  background: #ffffff;
 }
 
 .week-calMonth {
   color: #d96a79;
+  font-size: 14px;
   font-weight: 900;
-  font-size: 15px;
-  margin-top: 20px;
-  width: 100%;
-  text-align: center;
+  line-height: 18px;
 }
 
 .week-calDayNum {
   color: #d96a79;
+  font-size: 34px;
   font-weight: 900;
-  font-size: 25px;
-  margin-top: 0;
-  width: 100%;
-  text-align: center;
+  line-height: 36px;
 }
 
-/* Corner icons + counts */
-.week-cornerSlot {
-  position: absolute;
-  bottom: 2px;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ===============================
+   Shared departure / arrival band
+   =============================== */
+
+.week-flightBand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 44px;
+  background: #dcecff;
 }
 
-.week-cornerSlotLeft {
-  left: 6px;
-}
-
-.week-cornerSlotRight {
-  right: 6px;
-}
-
-.week-iconTap {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
+.week-flightTap {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 2px;
   border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #17385d;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   cursor: pointer;
-  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.week-flightTap + .week-flightTap {
+  border-left: 1px solid #b5cfea;
+}
+
+.week-flightTap:active {
+  background: #c5def8;
+}
+
+.week-flightTap:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
 }
 
 .week-planeIcon {
+  display: block;
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
   object-fit: contain;
 }
 
+.week-classicFace .week-planeIcon {
+  width: 22px;
+  height: 22px;
+}
+
 .week-fallbackArrow {
   font-size: 18px;
   font-weight: 900;
-  color: #111827;
+  color: inherit;
   line-height: 18px;
 }
 
-.week-floatCount {
+.week-flightCount {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/****************************************************************************************************************/
+
+
+
+/* ===============================
+   Classic footer — clean version
+   =============================== */
+
+/* Keep the existing 44px footer footprint, but match the white date area. */
+.week-classicFace .week-flightBand {
+  position: relative;
+  background: #ffffff;
+}
+
+/* Subtle inset separator between date content and flight controls. (NO LONGER USED)****************
+.week-classicFace .week-flightBand::before {
+  content: "";
   position: absolute;
-  top: -6px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #9ca3af;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: #e6e9ee;
+  pointer-events: none;
+  z-index: 1;
+}
+***************************************************************************************************/
+
+/* Each half remains its own independent tap target. */
+.week-classicFace .week-flightTap {
+  position: relative;
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  background: #ffffff;
 }
 
-.week-floatCountNW {
-  left: -2px;
+/* Remove the divider between Departures and Arrivals in Classic only. */
+.week-classicFace .week-flightTap + .week-flightTap {
+  border-left: 0;
 }
 
-.week-floatCountNE {
-  right: -2px;
+/* Restore the larger Classic aircraft icon size from the old layout. */
+.week-classicFace .week-planeIcon {
+  width: 26px;
+  height: 26px;
 }
+
+/* Departure icon: lower-left, using the old corner geometry. */
+.week-classicFace .week-flightTap:first-child .week-planeIcon {
+  position: absolute;
+  left: 14px;
+  bottom: 9px;
+}
+
+/* Departure count: superscript-style, upper-left. */
+.week-classicFace .week-flightTap:first-child .week-flightCount {
+  position: absolute;
+  left: 5px;
+  top: -3px;
+  transform: none;
+}
+
+/* Arrival icon: lower-right, using the old corner geometry. */
+.week-classicFace .week-flightTap:last-child .week-planeIcon {
+  position: absolute;
+  right: 14px;
+  bottom: 9px;
+}
+
+/* Arrival count: superscript-style, upper-right. */
+.week-classicFace .week-flightTap:last-child .week-flightCount {
+  position: absolute;
+  right: 5px;
+  top: -3px;
+  transform: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+/***********************************************************************************************************************/
+
 
 /* ===============================
    Compact stack cards
@@ -387,14 +493,15 @@
 .week-compactStack {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .week-compactDayCard {
   border-radius: 18px;
   border: 2px solid #e6e9ee;
   background: #ffffff;
-  padding: 14px 16px;
+  padding: 0;
+  overflow: hidden;
 }
 
 .week-compactDayHeader {
@@ -402,82 +509,90 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  padding: 7px 16px;
 }
 
 .week-compactDayDate {
   flex: 1;
   min-width: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
-  color: #111827;
-}
-
-.week-compactDayWeek {
+  line-height: 20px;
   color: #d96a79;
-  font-weight: 900;
 }
 
+.week-compactDayWeek,
 .week-compactDayMonthDate {
   color: #d96a79;
   font-weight: 900;
 }
 
 .week-compactTotalPill {
+  flex-shrink: 0;
   border: 1px solid #e6e9ee;
   background: #f3f6fb;
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 3px 9px;
   font-weight: 800;
   color: #111827;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 18px;
   white-space: nowrap;
 }
 
-.week-compactDayBody {
-  display: flex;
-}
-
-.week-compactMiniCard {
-  flex: 1;
-  min-width: 0;
-  border: 1px solid #e6e9ee;
+.week-compactDayCard .week-flightBand {
   background: #ffffff;
-  border-radius: 14px;
-  padding: 12px 12px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
 }
 
-.week-compactMiniCardLeft {
-  margin-right: 12px;
+/* Each half remains its own independent tap target. */
+.week-compactDayCard .week-flightTap {
+  position: relative;
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  background: #ffffff;
 }
 
-.week-compactMiniIconWrap {
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 10px;
+/* Remove the centre divider in Compact. */
+.week-compactDayCard .week-flightTap + .week-flightTap {
+  border-left: 0;
 }
 
-.week-compactMiniText {
-  flex: 1;
-  min-width: 0;
+/* Match Classic aircraft icon size. */
+.week-compactDayCard .week-planeIcon {
+  width: 26px;
+  height: 26px;
 }
 
-.week-compactMiniCount {
-  font-size: 20px;
+/* Compact icons are centred within each half of the footer. */
+.week-compactDayCard .week-flightTap .week-planeIcon {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+}
+
+/* Departure count: superscript-style, just above/left of the centred icon. */
+.week-compactDayCard .week-flightTap:first-child .week-flightCount {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: -3px;
+  transform: none;
+}
+
+/* Arrival count: superscript-style, just above/right of the centred icon. */
+.week-compactDayCard .week-flightTap:last-child .week-flightCount {
+  position: absolute;
+  right: calc(50% - 22px);
+  top: -3px;
+  transform: none;
+}
+
+/* Softer, superscript-style flight counts in both modes. */
+.week-flightBand .week-flightCount {
+  font-size: 16px;
   font-weight: 600;
-  color: #111827;
-  line-height: 22px;
-}
-
-.week-compactMiniLabel {
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b7280;
-  margin-top: 2px;
+  line-height: 18px;
+  color: #64748b;
+  transform: translateY(-5px);
 }

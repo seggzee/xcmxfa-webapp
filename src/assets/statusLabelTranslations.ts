@@ -1,6 +1,6 @@
 // ================== START statusLabelTranslations.js ==================
 // Display-only status label translations
-// Location: src/assets/statusLabelTranslations.js
+// Location: src/assets/statusLabelTranslations.ts
 // Rules:
 // - Static map only
 // - No logic, no fallbacks here
@@ -9,6 +9,7 @@
 const STATUS_LABEL_TRANSLATIONS = {
   SCHEDULED: "Scheduled",
   Scheduled: "Scheduled",
+  scheduled: "Scheduled",
 
   DELAYED: "Delayed",
   

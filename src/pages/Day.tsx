@@ -1752,11 +1752,19 @@ function linkedCommutersForFlight(flightInstanceId: string): LinkedCommuterRow[]
 
           const accentClass = routeAccentClass(row);
 
-          return (
-            <div
-              key={f.uiKey}
-              className={`card day-flightCard ${accentClass}`.trim()}
-            >
+		  const isCancelled =
+			  opStatusKey === "CANCELLED" ||
+			  safeUpper(row?.flight_status_text) === "CANCELLED" ||
+			  safeUpper(row?.schiphol?.public_flight_state) === "CANCELLED" ||
+			  safeUpper(row?.schiphol?.public_flight_state) === "CANCELED";
+
+		  return (
+			  <div
+				key={f.uiKey}
+				className={`card day-flightCard ${accentClass} ${
+				  isCancelled ? "day-flightCard--cancelled" : ""
+				}`.trim()}
+			  >
               <div className="day-publicSection">
                 <FlightCard3x3
                   flight={cardFlight}

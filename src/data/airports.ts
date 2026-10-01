@@ -27,6 +27,7 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
     { code: "YYZ", image: "YYZ.webp" },
 	{ code: "YEG", image: "YEG.webp" },
   ],
+  "Chile": [{ code: "SCL", image: "SCL.webp" }],
   "Colombia": [
     { code: "BOG", image: "BOG.webp" },
     { code: "CTG", image: "CTG.webp" },
@@ -34,6 +35,7 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
   "Costa Rica": [{ code: "SJO", image: "SJO.webp" }],
   "Croatia": [{ code: "ZAG", image: "ZAG.webp" }],
   "Curacao": [{ code: "CUR", image: "CUR.webp" }],
+  "Czech": [{ code: "PRG", image: "PRG.webp" }],
   "Denmark": [
     { code: "AAL", image: "AAL.webp" },
     { code: "CPH", image: "CPH.webp" },	
@@ -58,6 +60,7 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
     { code: "BRE", image: "BRE.webp" },	
     { code: "DUS", image: "DUS.webp" },
     { code: "FRA", image: "FRA.webp" },
+    { code: "HAJ", image: "HAJ.webp" },	
     { code: "HAM", image: "HAM.webp" },
     { code: "MUC", image: "MUC.webp" },
     { code: "CGN", image: "CGN.webp" },
@@ -74,6 +77,7 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
     { code: "LIN", image: "LIN.webp" },
     { code: "VCE", image: "VCE.webp" },
     { code: "BLQ", image: "BLQ.webp" },
+    { code: "CAG", image: "CAG.webp" },	
     { code: "NAP", image: "NAP.webp" },
     { code: "CTA", image: "CTA.webp" },
     { code: "PMO", image: "PMO.webp" },
@@ -87,6 +91,9 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
     { code: "MEX", image: "MEX.webp" },
     { code: "CUN", image: "CUN.webp" },
   ],
+  "Netherlands": [
+	
+	],
   "Nigeria": [{ code: "LOS", image: "LOS.webp" }],
   "Norway": [
     { code: "OSL", image: "OSL.webp" },
@@ -111,12 +118,20 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
     { code: "FAO", image: "FAO.webp" },
     { code: "FNC", image: "FNC.webp" },
   ],
-  "ROI": [{ code: "DUB", image: "DUB.webp" }],
+  "ROI": [
+    { code: "DUB", image: "DUB.webp" },
+	{ code: "ORK", image: "ORK.webp" }
+  ],
   "Saint Martin": [{ code: "SXM", image: "SXM.webp" }],
   "Saudi Arabia": [{ code: "JED", image: "JED.webp" }],
+  "Serbia": [{ code: "BEG", image: "BEG.webp" }],  
   "Slovenia": [{ code: "LJU", image: "LJU.webp" }],
-  "South Africa": [{ code: "CPT", image: "CPT.webp" }],
+  "South Africa": [
+	{ code: "CPT", image: "CPT.webp" },
+	{ code: "JNB", image: "JNB.webp" },
+  ],
   "Spain": [
+    { code: "ACE", image: "ACE.webp" },  
     { code: "BCN", image: "BCN.webp" },
     { code: "MAD", image: "MAD.webp" },
     { code: "PMI", image: "PMI.webp" },
@@ -167,6 +182,7 @@ export const COUNTRY_AIRPORTS: Record<string, Airport[]> = {
   "USA": [
     { code: "JFK", image: "JFK.webp" },
     { code: "ATL", image: "ATL.webp" },
+    { code: "AUS", image: "AUS.webp" },	
     { code: "LAX", image: "LAX.webp" },
     { code: "ORD", image: "ORD.webp" },
     { code: "SFO", image: "SFO.webp" },
@@ -189,6 +205,7 @@ export const EUROPE_COUNTRIES = [
   "Austria",
   "Belgium",
   "Croatia",
+  "Czech", 
   "Denmark",
   "Finland",
   "France",
@@ -201,6 +218,7 @@ export const EUROPE_COUNTRIES = [
   "Poland",
   "Portugal",
   "ROI",
+  "Serbia", 
   "Slovenia",
   "Spain",
   "Sweden",
