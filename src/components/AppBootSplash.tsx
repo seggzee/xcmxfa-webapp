@@ -1,5 +1,5 @@
 import { UI_ICONS } from "../assets";
-import "../styles/appBootSplash.css";
+import "../styles/AppBootSplash.css";
 
 export default function AppBootSplash() {
   return (
