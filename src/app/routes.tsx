@@ -1,3 +1,4 @@
+import { acceptD019Login } from "./d019Session";
 // FILE: src/app/routes.tsx
 //
 // =====================================================================================
@@ -167,6 +168,7 @@ type LoginResponse = {
   accessTokenExpiresAt?: string | null;
   refreshToken?: string | null;
   refreshTokenExpiresAt?: string | null;
+  rememberDevice?: boolean;
   passkeyRegistrationToken?: string | null;
   passkeyRegistrationExpiresIn?: number | null;
   user?: any;
@@ -575,9 +577,8 @@ const {
       const rememberDevice = !!opts?.rememberDevice;
       const submittedUsername = String(opts?.submittedUsername || "").trim();
 
-      const identitySource =
-        submittedUsername ||
-        String(resp?.user?.username || "").trim().toUpperCase();
+      const identitySource = String(resp?.user?.username || "").trim().toUpperCase();
+      if (submittedUsername && submittedUsername.toUpperCase() !== identitySource) throw new Error("LOGIN_IDENTITY_MISMATCH");
 
       if (!identitySource) {
         throw new Error("LOGIN_NO_IDENTITY");
@@ -585,6 +586,7 @@ const {
 
       const { staffIdentity, staffNumber } = extractStaffIdentity(identitySource);
 
+      acceptD019Login(resp);
       setAuth({
         mode: "member",
         user: {
