@@ -1,3 +1,4 @@
+import { acceptD019Login } from "../app/d019Session";
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -33,6 +34,8 @@ type LoginResponse = {
   ok?: boolean;
   accessToken?: string | null;
   refreshToken?: string | null;
+  accessTokenExpiresAt?: string | null;
+  rememberDevice?: boolean;
   user?: any;
   message?: string;
   error?: string;
@@ -143,6 +146,7 @@ export default function SetPassword() {
 
       const { staffIdentity, staffNumber } = extractStaffIdentity(u);
 
+      acceptD019Login(loginResp);
       setAuth({
         mode: "member",
         user: {
