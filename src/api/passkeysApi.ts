@@ -53,6 +53,7 @@ export type PasskeyExchangeResponse = {
   accessTokenExpiresAt?: string;
   refreshToken?: string | null;
   refreshTokenExpiresAt?: string | null;
+  rememberDevice?: boolean;
   passkeyRegistrationToken?: string | null;
   passkeyRegistrationExpiresIn?: number;
   user?: {
@@ -119,7 +120,7 @@ export async function exchangeVerifiedPasskeyForAppLogin(
     body.device = { deviceId: deviceId.trim() };
   }
 
-  return postJson<PasskeyExchangeResponse>(`${MAIN_BACKEND_BASE}/login/passkey-exchange.php`, body);
+  return postJson<PasskeyExchangeResponse>(`${MAIN_BACKEND_BASE}/login/passkey-exchange.php`, body, { credentials: "include" });
 }
 
 export async function beginPasskeyRegistration(
