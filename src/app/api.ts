@@ -1,3 +1,4 @@
+import { configureD019Session, d019Credentials, d019Headers } from "./d019Session";
 /**
  * Idiot-guide:
  * This file is the single source of truth for web API endpoint URLs.
@@ -18,7 +19,7 @@ if (!API_BASE_URL) {
   throw new Error("VITE_API_BASE_URL is not defined");
 }
 
-console.log("API_BASE_URL =", API_BASE_URL);
+configureD019Session(API_BASE_URL);
 //====================================//
 
 // ===============================
@@ -94,9 +95,10 @@ async function readJsonOrThrow<T>(res: Response, url: string): Promise<T> {
 export async function postJson<T>(url: string, body: Json, authHeader?: Record<string, string>): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
+    credentials: d019Credentials(url),
     headers: {
       "Content-Type": "application/json",
-      ...(authHeader || {}),
+      ...(await d019Headers(url,authHeader || {})),
     },
     body: JSON.stringify(body || {}),
   });
@@ -107,8 +109,9 @@ export async function postJson<T>(url: string, body: Json, authHeader?: Record<s
 export async function getJson<T>(url: string, authHeader?: Record<string, string>): Promise<T> {
   const res = await fetch(url, {
     method: "GET",
+    credentials: d019Credentials(url),
     headers: {
-      ...(authHeader || {}),
+      ...(await d019Headers(url,authHeader || {})),
     },
   });
 
