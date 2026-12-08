@@ -1,3 +1,4 @@
+import { d019Headers, d019Credentials } from "../app/d019Session";
 import {
   CREW_LOCKERS_LIST_URL,
   CREW_LOCKERS_NOTIFICATIONS_LIST_URL,
@@ -23,6 +24,8 @@ export async function markCrewLockerNotificationRead(psn: string, id: number) {
 
   const res = await fetch(CREW_LOCKERS_NOTIFICATIONS_MARK_READ_URL, {
     method: "POST",
+    headers: await d019Headers(CREW_LOCKERS_NOTIFICATIONS_MARK_READ_URL),
+    credentials: d019Credentials(CREW_LOCKERS_NOTIFICATIONS_MARK_READ_URL),
     body: form,
   });
 
@@ -49,6 +52,8 @@ export async function removeCrewLocker(psn: string, lockerUuid: string) {
 
   const res = await fetch(CREW_LOCKERS_REMOVE_URL, {
     method: "POST",
+    headers: await d019Headers(CREW_LOCKERS_REMOVE_URL),
+    credentials: d019Credentials(CREW_LOCKERS_REMOVE_URL),
     body: form,
   });
 
