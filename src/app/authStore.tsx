@@ -1,42 +1,9 @@
 // src/app/authStore.tsx
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { AUTH_REFRESH_URL, postJson } from "./api";
+import { logoutD019, renewD019, subscribeD019Session } from "./d019Session";
+import "./api";
 
-/**
- * =============================================================================
- * AUTH STORE (WEB) — V4 SEMANTICS (VERIFIED AGAINST refresh.php)
- * =============================================================================
- *
- * Idiot-guide (read this first):
- *
- * 1) What we persist (and why)
- *    - We persist ONLY the refreshToken in localStorage, and ONLY when the user
- *      logs in with rememberDevice=true (that write happens in your login handler).
- *    - We do NOT persist accessToken. It is short-lived and will be obtained via refresh.
- *
- * 2) What happens on a browser hard refresh / page load
- *    - App boots as guest.
- *    - If localStorage has a refreshToken, we POST { refreshToken } to AUTH_REFRESH_URL.
- *    - refresh.php returns:
- *        { ok: true, accessToken, refreshToken (ROTATED), user, ... }
- *    - We MUST overwrite localStorage with the rotated refreshToken.
- *
- * 3) Why we cannot use a simple boolean guard in dev
- *    - React 18 StrictMode (dev) mounts, runs effects, unmounts, then mounts again.
- *    - refresh.php ROTATES refreshToken on success.
- *    - If we call refresh.php twice with the same token, the second call will fail with
- *      INVALID_REFRESH_TOKEN and kick you back to guest.
- *
- * 4) The correct fix
- *    - Deduplicate the boot refresh network call by sharing ONE module-scope Promise.
- *    - Both StrictMode mounts await the same Promise, so refresh.php is called once.
- *
- * 5) Failure behaviour (must stay strict)
- *    - If refresh fails for any reason: clear localStorage refresh token and remain guest.
- *    - No fallbacks, no retries, no “helpful” behaviour.
- * =============================================================================
- */
-
+// D019: secure cookie/memory-only custody via d019Session.
 export type AuthMode = "guest" | "member";
 
 export type AuthState = {
@@ -92,22 +59,6 @@ const AuthCtx = createContext<AuthContextValue | null>(null);
 // NOTE: this key must match what you inspect in DevTools Application tab
 const REFRESH_TOKEN_STORAGE_KEY = "xcmxfa:refreshToken";
 
-type RefreshResponse = {
-  ok: boolean;
-  accessToken?: string | null;
-  accessTokenExpiresAt?: string | null;
-  refreshToken?: string | null; // rotated on success (per refresh.php)
-  refreshTokenExpiresAt?: string | null;
-  user?: any;
-  error?: string;
-  message?: string;
-};
-
-// -----------------------------------------------------------------------------
-// Boot refresh dedupe (React 18 StrictMode dev double-mount safe)
-// -----------------------------------------------------------------------------
-let __bootRefreshPromise: Promise<RefreshResponse | null> | null = null;
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // --------------------------------------------
   // 1) Auth state (AppRoot is boss)
@@ -131,99 +82,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // --------------------------------------------
   // 3) V4: refresh token persistence helpers
   // --------------------------------------------
-  const persistRefreshToken = (refreshToken: string) => {
-    const v = String(refreshToken || "").trim();
-    if (!v) return;
-    try {
-      localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, v);
-    } catch (e) {
-      console.error("[authStore] persistRefreshToken failed", e);
-    }
-  };
-
-  const clearPersistedRefreshToken = () => {
-    try {
-      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-    } catch (e) {
-      console.error("[authStore] clearPersistedRefreshToken failed", e);
-    }
-  };
-
-  // --------------------------------------------
-  // 4) V4: boot rehydrate (refresh on app start)
-  // --------------------------------------------
-useEffect(() => {
-  let alive = true;
-
-  (async () => {
-    let stored = "";
-    try {
-      stored = String(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY) || "").trim();
-    } catch {
-      stored = "";
-    }
-
-    // No stored token -> boot complete as guest
-    if (!stored) {
-      if (!alive) return;
-      setAuthReady(true);
-      return;
-    }
-
-    // React 18 StrictMode dev will run this effect twice.
-    // refresh.php rotates tokens, so we must ensure ONLY ONE network call.
-    if (!__bootRefreshPromise) {
-      __bootRefreshPromise = (async () => {
-        try {
-          return await postJson<RefreshResponse>(AUTH_REFRESH_URL, {
-            refreshToken: stored,
-          });
-        } catch {
-          return null;
-        }
-      })();
-    }
-
-    const r = await __bootRefreshPromise;
-
-    if (!alive) return;
-
-    // Any failure -> clear storage, remain guest, boot complete
-    if (!r || r.ok !== true) {
-      clearPersistedRefreshToken();
-      setAuthReady(true);
-      return;
-    }
-
-    const accessToken = String(r.accessToken || "").trim();
-    const rotatedRefreshToken = String(r.refreshToken || "").trim();
-
-    // refresh.php contract: both must exist on success
-    if (!accessToken || !rotatedRefreshToken) {
-      clearPersistedRefreshToken();
-      setAuthReady(true);
-      return;
-    }
-
-    // IMPORTANT: overwrite stored token with rotated token
-    persistRefreshToken(rotatedRefreshToken);
-
-    setAuth({
-      mode: "member",
-      user: r.user ?? null,
-      accessToken,
-      refreshToken: rotatedRefreshToken,
+  const clearPersistedRefreshToken = () => {try{localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);}catch{}};
+  const persistRefreshToken = (_refreshToken:string) => clearPersistedRefreshToken();
+  useEffect(()=>{
+    let alive=true;
+    const unsubscribe=subscribeD019Session(s=>{
+      if(!alive)return;
+      setAuth(s?{mode:"member",user:s.user,accessToken:s.accessToken,refreshToken:s.refreshToken}:{mode:"guest",user:null,accessToken:null,refreshToken:null});
     });
-
-    setAuthReady(true);
-  })();
-
-  return () => {
-    alive = false;
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, []);
-
+    clearPersistedRefreshToken();
+    renewD019(true).finally(()=>{if(alive)setAuthReady(true);});
+    return ()=>{alive=false;unsubscribe();};
+  },[]);
   // --------------------------------------------
   // 5) Derived: psn (identity key)
   // --------------------------------------------
@@ -254,7 +124,7 @@ const resetToGuestState = () => {
     // Idiot-guide:
     // If the user logs out, we must allow a future boot refresh attempt to run again.
     // This clears the dedupe so next page load can refresh with a newly stored token.
-    __bootRefreshPromise = null;
+    void logoutD019().then(revoked=>{if(!revoked)console.warn("Server logout could not be confirmed");});
   };
 
   return (
