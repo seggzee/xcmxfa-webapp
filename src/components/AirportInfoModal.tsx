@@ -25,7 +25,7 @@
 import React from "react";
 import { API_BASE_URL } from "../config/api";
 import { getAirportLogo } from "../assets";
-import "../styles/airportInfoModal.css";
+import "../styles/AirportInfoModal.css";
 
 type AirportInfoMeta = {
   code: string;
