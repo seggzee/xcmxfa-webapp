@@ -1,3 +1,4 @@
+import { d019Headers, d019Credentials } from "../app/d019Session";
 // FILE: src/api/messagesApi.ts
 // PURPOSE:
 // - User-facing messaging API wrapper for the app.
@@ -50,6 +51,8 @@ function assertPsn(psn: string): string {
 async function postFormExpectOk(url: string, form: FormData) {
   const res = await fetch(url, {
     method: "POST",
+    headers: await d019Headers(url),
+    credentials: d019Credentials(url),
     body: form,
   });
 
