@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { API_BASE_URL, postJson } from "../app/api";
+import { API_BASE_URL, CREW_GET_URL, postJson } from "../app/api";
 import { STORAGE_PENDING_USERNAME } from "../app/storageKeys";
 import { useAuth } from "../app/authStore";
 import { useCrew } from "../app/crewStore";
@@ -12,17 +12,15 @@ import { UI_ICONS } from "../assets";
  * ============================================================================
  * ProfileWizard.tsx (Web)
  * ============================================================================
- * - Writes "member general" details to members_v2 via:
+ * - Writes general profile details to auth_members_v2 via:
  *   POST  /api/members/member_general.php
  *
  * IMPORTANT (source of truth: your backend response):
  * - Backend expects FLAT JSON with top-level keys (psn, employer, etc)
  * - Do NOT wrap in { payload: ... }
  *
- * THIS CHANGE ONLY
- * - Move page onto reusable StickyPageHeaderCard pattern
- * - Remove old local title-row / back button shell
- * - Keep all wizard logic, modal flow, and save behaviour unchanged
+ * - Members can submit a company email when the saved field is blank.
+ * - Changes to an existing company email are handled by Admin.
  */
 
 const SAVE_MEMBER_GENERAL_URL = `${API_BASE_URL}/api/members/member_general.php`;
@@ -50,16 +48,16 @@ function normalizeEmail(raw: string) {
   return (raw || "").trim().toLowerCase();
 }
 
-/**
- * Allows:
- *   name.surname@klm.com OR name.surname@transavia.com
- * Supports:
- *   hyphens + multi-part surnames with dots
- */
-function isValidKlmEmail(emailLower: string) {
-  const re = /^[a-z]+(?:-[a-z]+)*(?:\.[a-z]+(?:-[a-z]+)*)+@(klm|transavia)\.com$/;
-  return re.test(emailLower);
-}
+const COMPANY_EMAIL_DOMAINS: Readonly<Record<string, string>> = {
+  KLM: "klm.com",
+  TRANSAVIA: "transavia.com",
+};
+
+const NAMED_COMPANY_EMAIL = /^[a-z]+(?:-[a-z]+)*(?:\.[a-z]+(?:-[a-z]+)*)+@(klm|transavia)\.com$/;
+
+type ProfileEmailStatus =
+  | { psn: string; email: string; existingMember: boolean }
+  | { psn: string; error: true };
 
 function deriveXType(jobFunction: string) {
   if (jobFunction === "Cockpit crew") return "XCM";
@@ -123,9 +121,14 @@ export default function ProfileWizard() {
   const nav = useNavigate();
   const { auth, routeReason, setRouteReason, onboardingUsername } = useAuth();
   const { crew, loadCrew } = useCrew();
+  const accessToken = auth?.accessToken;
+  const authHeader = useMemo(
+    (): Record<string, string> => accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    [accessToken]
+  );
 
   const psn = useMemo(() => {
-    return String(crew?.psn || onboardingUsername || auth?.user?.username || "")
+    return String(auth?.user?.username || onboardingUsername || crew?.psn || "")
       .trim()
       .toUpperCase();
   }, [crew?.psn, onboardingUsername, auth?.user?.username]);
@@ -137,7 +140,7 @@ export default function ProfileWizard() {
     return cleaned;
   }, []);
 
-  const initial = crew || {};
+  const initial = String(crew?.psn || "").trim().toUpperCase() === psn ? crew : {};
 
   const [saving, setSaving] = useState(false);
 
@@ -153,7 +156,8 @@ export default function ProfileWizard() {
     String(initial?.lastname || initial?.lastName || "")
   );
 
-  const [email, setEmail] = useState(String(initial?.email || ""));
+  const [email, setEmail] = useState("");
+  const [emailStatus, setEmailStatus] = useState<ProfileEmailStatus | null>(null);
 
   const initialTel = splitTelephone(String(initial?.telephone || initial?.phone || ""));
   const [phoneCode, setPhoneCode] = useState(initialTel.code);
@@ -177,6 +181,39 @@ export default function ProfileWizard() {
 
   const [error, setError] = useState("");
 
+  const currentEmailStatus = emailStatus?.psn === psn ? emailStatus : null;
+  const emailProfile = currentEmailStatus && "email" in currentEmailStatus
+    ? currentEmailStatus
+    : null;
+  const savedEmail = emailProfile?.email ?? "";
+  const employerDomain = COMPANY_EMAIL_DOMAINS[
+    String(auth?.user?.company || auth?.user?.employer || employer).trim().toUpperCase()
+  ];
+  const emailRequired = !emailProfile?.existingMember || routeReason === "profile_incomplete";
+
+  useEffect(() => {
+    if (!psn) return;
+    let active = true;
+
+    postJson<{
+      ok?: boolean;
+      member?: { psn: string; email?: string | null } | null;
+    }>(CREW_GET_URL, { psn }, authHeader).then((response) => {
+      if (!active) return;
+      const member = response?.member;
+      if (response?.ok !== true || member === undefined ||
+          (member && member.psn.trim().toUpperCase() !== psn)) {
+        setEmailStatus({ psn, error: true });
+        return;
+      }
+      setEmailStatus({ psn, email: member?.email?.trim() ?? "", existingMember: member !== null });
+    }).catch(() => {
+      if (active) setEmailStatus({ psn, error: true });
+    });
+
+    return () => { active = false; };
+  }, [psn, authHeader]);
+
   const telephoneCombined = useMemo(() => {
     const d = (phoneDigits || "").replace(/\D/g, "");
     return d ? `${phoneCode}${d}` : "";
@@ -191,10 +228,17 @@ export default function ProfileWizard() {
     if (!firstName.trim()) return "Please enter first name.";
     if (!lastName.trim()) return "Please enter last name.";
 
-    const emailLower = normalizeEmail(email);
-    if (!emailLower) return "Please enter email.";
-    if (!isValidKlmEmail(emailLower))
-      return "Email must be name.surname@klm.com or name.surname@transavia.com";
+    if (!emailProfile) return "Could not confirm your saved company email. Reopen this page to try again.";
+    if (!savedEmail) {
+      const emailLower = normalizeEmail(email);
+      if (!emailLower && emailRequired) return "Please enter your company email.";
+      if (emailLower && (!employerDomain || emailLower.length > 255 ||
+          !NAMED_COMPANY_EMAIL.test(emailLower) || !emailLower.endsWith(`@${employerDomain}`))) {
+        return employerDomain
+          ? `Enter a name-based email at @${employerDomain}.`
+          : "Select your employer before entering a company email.";
+      }
+    }
 
     if (!phoneCode) return "Please select country code.";
     const digits = (phoneDigits || "").replace(/\D/g, "");
@@ -242,23 +286,40 @@ export default function ProfileWizard() {
       title: title,
       firstname: firstName.trim(),
       lastname: lastName.trim(),
-      email: normalizeEmail(email),
+      ...(!savedEmail && normalizeEmail(email) ? { email: normalizeEmail(email) } : {}),
       telephone: telephoneCombined,
     };
 
     try {
       setSaving(true);
 
-      await postJson(SAVE_MEMBER_GENERAL_URL, generalPayload);
+      const response = await postJson<{ ok?: boolean; message?: string }>(
+        SAVE_MEMBER_GENERAL_URL, generalPayload, authHeader
+      );
+      if (response?.ok !== true) {
+        setError(response?.message || "Failed to save details.");
+        return;
+      }
 
-      await loadCrew(psn);
+      try {
+        const member = await loadCrew(psn);
+        if (!member || (generalPayload.email && !member.email?.trim())) {
+          throw new Error("PROFILE_READBACK_FAILED");
+        }
+        setEmailStatus({ psn, email: member.email?.trim() ?? "", existingMember: true });
+      } catch {
+        setEmailStatus({ psn, error: true });
+        setError("Details were saved, but the updated profile could not be loaded. Reopen this page before making further changes.");
+        return;
+      }
 
       localStorage.removeItem(STORAGE_PENDING_USERNAME);
 
       setRouteReason?.("details_saved");
       nav("/home", { replace: true });
-    } catch (e: any) {
-      setError(e?.message || "Failed to save details.");
+    } catch (e) {
+      const failure = e as { data?: { message?: string }; message?: string } | null;
+      setError(failure?.data?.message || failure?.message || "Failed to save details.");
     } finally {
       setSaving(false);
     }
@@ -360,15 +421,30 @@ export default function ProfileWizard() {
 
         {/* Email */}
         <div className="card">
-          <div className="profile-section-title">Email</div>
+          <label htmlFor="profile-company-email" className="profile-section-title">Company email</label>
           <input
-            value={email}
+            id="profile-company-email"
+            aria-describedby="profile-company-email-help"
+            value={savedEmail || email}
             onChange={(e) => setEmail(e.target.value)}
-            disabled={saving}
+            readOnly={Boolean(savedEmail)}
+            disabled={saving || !emailProfile}
+            type="email"
+            autoComplete="email"
             autoCapitalize="none"
             className="wizard-input"
           />
-          <div className="wizard-help">name.surname (@klm.com or @transavia.com)</div>
+          <div id="profile-company-email-help" className="wizard-help">
+            {currentEmailStatus && "error" in currentEmailStatus
+              ? "Could not load your company email. Reopen this page to try again."
+              : !emailProfile
+                ? "Loading company email…"
+                : savedEmail
+                  ? "Contact Admin to change your company email."
+                  : employerDomain
+                    ? `Enter your name-based @${employerDomain} address. Contact Admin for changes after saving.`
+                    : "Select your employer to enter your company email."}
+          </div>
         </div>
 
         {/* Telephone (2-part) */}
@@ -565,7 +641,7 @@ export default function ProfileWizard() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || !emailProfile}
             className="btn btn-primary wizard-save"
           >
             {saving ? "Saving..." : "Save details"}
